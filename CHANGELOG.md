@@ -4,6 +4,25 @@ Notable changes to coachd. The format follows [Keep a Changelog](https://keepach
 
 The release workflow publishes the section whose heading matches the pushed tag as the release notes.
 
+## [0.8.0] - 2026-12-12
+
+### Added
+
+- **`rate_activity`:** an agent can store its own rating of an activity the runner already did: a score from 0 to 10 (one decimal), a label of up to 40 characters and feedback of up to 300. A later call replaces it. `list_activities` and `get_activity` return it as `agent_rating`, with the text as `label_untrusted` and `feedback_untrusted`, omitted until the agent rates the activity. It is separate from `perceived`, the runner's own feel and RPE, and it changes no workout. Needs the write scope ([MCP tools](https://stefiix92.github.io/coachd/docs/agents/tools/#activity-rating)).
+
+### Changed
+
+- **Home page redesign:** the home page now shows the waiting workouts, a 14-day grid of the next two weeks, the goal, agent messages and the 5 newest activities, each with the agent's rating and feedback or "Not rated yet". On a narrow screen the activities stack and the navigation wraps. The fonts (Inter and Space Grotesk) are served by coachd itself, so the page makes no outside requests. A demo instance shows a "Sample data" chip in the header.
+- A new migration adds the table for activity ratings. An AI client connected before the upgrade holds the old tool definitions: reconnect it to get `rate_activity` and `agent_rating`.
+
+### Fixed
+
+- **MCP sessions dropped mid-conversation:** while an agent thought, the open SSE response sent nothing, so the server's write deadline or a proxy in front of coachd closed it and the client lost the session. `/mcp` responses no longer have a read or write deadline, and an SSE comment goes out every 15 seconds to keep the stream alive.
+
+### Security
+
+- Built with Go 1.27.5 and `golang.org/x/net` v0.64.0, which fix GO-2026-7052 (CPU use in `ReverseProxy` forwarding many trailers), GO-2026-7051 (CPU use in IDNA processing), GO-2026-7049 (HTTPS proxy HTTP/2 connection pooled under the wrong authority), GO-2026-7039 (memory pinned by `Content-Disposition` headers in `mime/multipart`), GO-2026-7038 (memory use from unused JSON decoding errors) and GO-2026-7037 (allocations in media type parsing). Images up to 0.7.0 were built with Go 1.27.4.
+
 ## [0.7.0] - 2026-11-21
 
 ### Added
