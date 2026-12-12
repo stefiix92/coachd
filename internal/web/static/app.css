@@ -1693,6 +1693,15 @@ table.audit td {
   font-weight: 600;
 }
 
+/* The shared phone rule squeezes every tab into one row. The redesign wraps
+   them at their own width, so a narrow header keeps each name readable. */
+@media (width < 56rem) {
+  .page-home .tabs a {
+    flex: none;
+    min-width: max-content;
+  }
+}
+
 .page-home .state {
   display: none;
 }
