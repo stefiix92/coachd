@@ -96,7 +96,8 @@
 {{- if .NoActivities}}
 <div class="panel empty-activities"><p class="empty">No activities yet.</p></div>
 {{- else}}
-<div class="panel activities-scroll">
+<div class="panel">
+<div class="activities-scroll">
 <table class="activities-table">
 <thead>
 <tr>
@@ -125,6 +126,25 @@
 {{- end}}
 </tbody>
 </table>
+</div>
+<div class="activities-stack">
+{{- range .Activities}}
+<article class="act-card">
+<div class="act-when">{{.When}}</div>
+<div class="act-title"><span class="visually-hidden">Untrusted activity name. </span>{{.Name}}</div>
+<div class="act-meta">{{.SportLine}}</div>
+{{if .Feedback}}<div class="agent-line">{{template "agent-star"}}{{template "agent" .Feedback}}</div>{{end}}
+<dl class="act-facts">
+<div><dt class="lbl">km</dt><dd class="km">{{.Distance}}</dd></div>
+<div><dt class="lbl">Time</dt><dd>{{.Duration}}</dd></div>
+<div><dt class="lbl">Pace</dt><dd{{if .PaceMuted}} class="muted"{{end}}>{{.Pace}}</dd></div>
+<div><dt class="lbl">bpm</dt><dd>{{.HR}}</dd></div>
+<div><dt class="lbl">Climb</dt><dd{{if .ClimbMuted}} class="muted"{{end}}>{{if not .ClimbMuted}}+{{end}}{{.Climb}}</dd></div>
+</dl>
+<div class="act-rating">{{if .Rated}}<div class="h score">{{.Score}}<span class="score-of"> /10</span></div><div class="score-label">{{template "agent" .Label}}</div>{{else}}<div class="unrated">Not rated yet</div>{{end}}</div>
+</article>
+{{- end}}
+</div>
 </div>
 {{- end}}
 </section>

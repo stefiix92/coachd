@@ -2343,3 +2343,67 @@ table.audit td {
 .page-home .banner {
   margin: 36px 24px 0;
 }
+
+/* Narrow: each activity is a stack, not a wide table. The table stays for
+   viewports that can show its columns. */
+.page-home .activities-stack {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .page-home .activities-scroll {
+    display: none;
+  }
+
+  .page-home .activities-stack {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .page-home .act-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px 20px;
+    border-bottom: 1px solid #e3e7ec;
+  }
+
+  .page-home .act-card:last-child {
+    border-bottom: 0;
+  }
+
+  .page-home .act-card .agent-line {
+    margin-top: 8px;
+  }
+
+  .page-home .act-card .agent-line .agent {
+    min-width: 0;
+  }
+
+  .page-home .act-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    margin: 12px 0 0;
+  }
+
+  .page-home .act-facts div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 4.5rem;
+  }
+
+  .page-home .act-facts dt,
+  .page-home .act-facts dd {
+    margin: 0;
+  }
+
+  .page-home .act-facts dd {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .page-home .act-card .act-rating {
+    margin-top: 12px;
+  }
+}
