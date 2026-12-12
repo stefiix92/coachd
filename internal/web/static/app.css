@@ -1,8 +1,8 @@
-/* coachd runner page: mobile first, system font, light and dark. No
-   framework and no build step; the CSP allows this file and nothing inline,
-   so icons are inline SVG and glyphs come from `content`.
-   The home page uses Latin subsets of Inter and Space Grotesk (OFL 1.1,
-   see static/fonts-license.txt). */
+/* coachd runner page: mobile first, light and dark. No framework and no
+   build step; the CSP allows this file and nothing inline, so icons are
+   inline SVG and glyphs come from `content`.
+   Every page uses Latin subsets of Inter (text) and Space Grotesk (headings
+   and figures), OFL 1.1, see static/fonts-license.txt. */
 @font-face {
   font-family: Inter;
   font-style: normal;
@@ -19,10 +19,6 @@
   font-display: swap;
   src: url("/static/space-grotesk-latin.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-.wordmark {
-  display: none;
 }
 
 :root {
@@ -65,7 +61,8 @@
   --radius-sm: 10px;
   --shadow: 0 1px 2px oklch(20% 0.05 250 / 0.05), 0 2px 10px -4px oklch(20% 0.05 250 / 0.08);
   --shadow-lg: 0 2px 4px oklch(20% 0.05 250 / 0.05), 0 12px 32px -12px oklch(20% 0.05 250 / 0.2);
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --display: "Space Grotesk", Inter, system-ui, sans-serif;
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
 }
 
@@ -112,7 +109,8 @@ body {
   min-height: 100dvh;
   background: var(--bg);
   color: var(--fg);
-  font: 16px/1.55 var(--font);
+  font: 14px/1.5 var(--font);
+  font-synthesis: weight;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -125,19 +123,23 @@ h2,
 h3 {
   margin: 0 0 0.5rem;
   line-height: 1.25;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
+h1,
+h2 {
+  font-family: var(--display);
+  font-weight: 600;
+}
+
 h1 {
-  font-size: clamp(1.5rem, 1.25rem + 1vw, 1.875rem);
-  font-weight: 700;
-  letter-spacing: -0.025em;
+  font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.375rem);
+  line-height: 1.1;
 }
 
 h2 {
-  font-size: 1.0625rem;
-  font-weight: 650;
+  font-size: 1.125rem;
 }
 
 h3 {
@@ -201,43 +203,43 @@ code {
   vertical-align: -0.25em;
 }
 
-/* Header: brand and account on top, the page tabs below; one row from
-   tablet width. */
+/* Header: brand, text tabs and account in one row, the current page
+   underlined in green. On a narrow screen the tabs wrap below the brand at
+   their own width, so each name stays readable. */
 .top {
   position: sticky;
   top: 0;
   z-index: 20;
   padding-top: env(safe-area-inset-top);
   border-bottom: 1px solid var(--line);
-  background: color-mix(in oklab, var(--bg) 82%, transparent);
-  -webkit-backdrop-filter: saturate(1.6) blur(14px);
-  backdrop-filter: saturate(1.6) blur(14px);
+  background: var(--surface);
   view-transition-name: top;
 }
 
 .bar {
-  display: grid;
-  grid-template-areas: "brand account" "tabs tabs";
-  grid-template-columns: auto 1fr;
-  gap: 0.35rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  max-width: 72rem;
+  gap: 0 28px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 0.6rem max(1rem, env(safe-area-inset-right)) 0.5rem max(1rem, env(safe-area-inset-left));
+  padding: 10px max(24px, env(safe-area-inset-right)) 10px max(24px, env(safe-area-inset-left));
 }
 
 .brand {
-  grid-area: brand;
   display: inline-flex;
-  border-radius: 50%;
+  align-items: center;
+  gap: 10px;
+  border-radius: var(--radius-sm);
+  color: inherit;
+  text-decoration: none;
 }
 
 /* The logo: navy and green, its navy lightened on the dark theme. */
 .mark {
   display: block;
-  width: auto;
-  height: 2.5rem;
-  aspect-ratio: 1;
+  width: 32px;
+  height: 32px;
 }
 
 .mark .ink {
@@ -252,93 +254,66 @@ code {
   fill: var(--green);
 }
 
-.tabs {
-  grid-area: tabs;
-  display: flex;
-  gap: 0.25rem;
-  margin: 0 -1rem;
-  padding: 0 1rem;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
+.wordmark {
+  color: var(--fg);
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
-.tabs::-webkit-scrollbar {
-  display: none;
+.tabs {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 4px;
 }
 
 .tabs a {
-  display: inline-flex;
-  gap: 0.4rem;
-  align-items: center;
-  min-height: 2.5rem;
-  padding: 0.4rem 0.8rem;
-  border-radius: 999px;
+  padding: 12px;
   color: var(--muted);
-  font-size: 0.9375rem;
-  font-weight: 550;
+  font-size: 14px;
+  font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
-  scroll-snap-align: start;
-  transition: background-color 0.15s, color 0.15s;
+  transition: color 0.15s, box-shadow 0.15s;
 }
 
 .tabs a:hover {
-  background: var(--surface-2);
-  color: var(--fg);
+  color: var(--link);
 }
 
 .tabs a[aria-current="page"] {
-  background: var(--accent-soft);
-  color: var(--accent-soft-fg);
-}
-
-/* On a phone the tabs share the width, icon over label, so all fit. */
-@media (width < 56rem) {
-  .tabs a {
-    flex: 1 1 0;
-    flex-direction: column;
-    gap: 0.1rem;
-    min-width: 3.5rem;
-    min-height: 3rem;
-    padding: 0.35rem 0.25rem;
-    border-radius: var(--radius-sm);
-    font-size: 0.6875rem;
-  }
-
-  .tabs a .icon {
-    width: 1.35rem;
-    height: 1.35rem;
-  }
+  box-shadow: inset 0 -2px 0 var(--green);
+  color: var(--fg);
+  font-weight: 600;
 }
 
 .account {
-  grid-area: account;
   display: flex;
-  gap: 0.5rem;
   align-items: center;
-  justify-self: end;
+  gap: 16px;
+  margin-left: auto;
 }
 
 .account form {
   margin: 0;
 }
 
-.state {
-  display: inline-flex;
-  gap: 0.45rem;
-  align-items: center;
+.account .ghost {
+  min-height: 0;
+  padding: 12px 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
   color: var(--muted);
-  font-size: 0.85rem;
-  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 500;
 }
 
-.state::before {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--line-strong);
-  content: "";
+.account .ghost:hover {
+  background: transparent;
+  color: var(--link);
 }
 
 /* The sign-in page is the sign-in button. */
@@ -346,53 +321,35 @@ code {
   display: none;
 }
 
-.state.signed-in::before {
-  background: var(--ok);
-  box-shadow: 0 0 0 3px var(--ok-bg);
-}
-
-@media (min-width: 56rem) {
-  .bar {
-    grid-template-areas: "brand tabs account";
-    grid-template-columns: auto 1fr auto;
-    padding-block: 0.6rem;
-  }
-
-  .tabs {
-    margin: 0;
-    padding: 0 0 0 1rem;
-  }
-
-  .brand .mark {
-    height: 2.75rem;
-  }
-}
-
-/* Page: one column, wider for the home grid and the wide tables, a narrow
-   centred card for sign-in, enrolment, consent and errors. */
+/* Page: one column as wide as the header, so content lines up with the
+   brand; a narrow centred card for sign-in, enrolment, consent and errors,
+   and a readable measure for notes. */
 main {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  max-width: 46rem;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 1.5rem max(1rem, env(safe-area-inset-right)) calc(3rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  padding: 36px max(24px, env(safe-area-inset-right)) calc(64px + env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
 }
 
 main > * {
   margin: 0;
 }
 
-.page-home main,
-.page-audit main,
-.page-apps main,
-main:has(.compare.two) {
-  max-width: 72rem;
+/* Reading and form pages keep a readable measure, left-aligned under the
+   brand; tables and a side-by-side comparison use the full width. */
+.page-notes main > *,
+.page-garmin main > *,
+.page-proposal main > *,
+.page-review main > *,
+.page-devices .pair {
+  max-width: 48rem;
 }
 
-.page-devices main,
-.page-passkeys main {
-  max-width: 58rem;
+.page-proposal main:has(.compare.two) > *,
+.page-review main:has(.compare.two) > * {
+  max-width: none;
 }
 
 .page-login main,
@@ -453,17 +410,6 @@ h2.group {
   font-size: 0.75rem;
   letter-spacing: 0.07em;
   text-transform: uppercase;
-}
-
-.section-head {
-  display: flex;
-  gap: 0.6rem;
-  align-items: center;
-  margin-bottom: 0.85rem;
-}
-
-.section-head > * {
-  margin: 0;
 }
 
 .count {
@@ -747,14 +693,12 @@ details.edit .form-actions {
 /* In a title the label sits on its own line above the text. */
 h1 .agent,
 .row-title .agent,
-.goal-name .agent,
 .replaced-name .agent {
   display: block;
 }
 
 h1 .agent-label,
 .row-title .agent-label,
-.goal-name .agent-label,
 .replaced-name .agent-label {
   display: flex;
   width: fit-content;
@@ -985,16 +929,6 @@ h1 .agent-label,
   font-variant-numeric: tabular-nums;
 }
 
-.review .date-badge {
-  border-color: transparent;
-  background: var(--accent-soft);
-  color: var(--accent-soft-fg);
-}
-
-.review .date-badge span {
-  color: inherit;
-}
-
 /* Pills: counts, statuses and outcomes. */
 .pill,
 .status,
@@ -1168,87 +1102,6 @@ h1 .agent-label,
 
 .callout.info p {
   margin-bottom: 0.35rem;
-}
-
-/* Home: the review queue and upcoming workouts, the goal beside them on a
-   wide screen. */
-.home {
-  display: grid;
-  gap: 2rem;
-}
-
-.home > section > h1,
-.home > section > h2 {
-  margin: 0;
-}
-
-@media (min-width: 60rem) {
-  .home {
-    grid-template-areas: "review goal" "upcoming goal";
-    grid-template-columns: minmax(0, 1fr) 22rem;
-    grid-template-rows: auto 1fr;
-    gap: 2rem 2.5rem;
-    align-items: start;
-  }
-
-  .review {
-    grid-area: review;
-  }
-
-  .upcoming {
-    grid-area: upcoming;
-  }
-
-  .goal {
-    grid-area: goal;
-    position: sticky;
-    top: 5.5rem;
-  }
-}
-
-.goal-card {
-  background: linear-gradient(160deg, color-mix(in oklab, var(--green) 12%, var(--surface)), var(--surface) 55%);
-}
-
-.goal-countdown {
-  display: inline-flex;
-  gap: 0.4rem;
-  align-items: center;
-  padding: 0.2rem 0.7rem;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent-soft-fg);
-  font-size: 0.875rem;
-  font-weight: 650;
-}
-
-.goal-name {
-  margin: 0.4rem 0 0.35rem;
-  font-size: 1.3rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.3;
-}
-
-.facts {
-  display: grid;
-  gap: 0.75rem;
-  margin: 0.9rem 0;
-  padding-top: 0.9rem;
-  border-top: 1px solid var(--line);
-}
-
-.facts dt {
-  margin-bottom: 0.15rem;
-  color: var(--muted);
-  font-size: 0.72rem;
-  font-weight: 650;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.facts dd {
-  margin: 0;
 }
 
 /* Proposal page. */
@@ -1558,13 +1411,6 @@ table.audit td {
 }
 
 /* Review all: every waiting workout in full, then one approval. */
-.section-head .review-all-link {
-  margin-left: auto;
-  min-height: 2.25rem;
-  padding: 0.35rem 0.9rem;
-  font-size: 0.875rem;
-}
-
 .review-all {
   display: grid;
   gap: 1.75rem;
@@ -1595,148 +1441,15 @@ table.audit td {
   opacity: 0.65;
 }
 
-/* Home, matched to the runner home design: light canvas, Inter body,
-   Space Grotesk headings, 1200px column. Scoped so the other pages keep
-   their own chrome. */
-.page-home {
-  --bg: #f6f7f9;
-  --surface: #fff;
-  --fg: #082c4b;
-  --muted: #5b6b7d;
-  --line: #e3e7ec;
-  --line-strong: #c9d0d9;
-  color-scheme: light;
-  background: #f6f7f9;
-  color: #082c4b;
-  font-family: Inter, system-ui, sans-serif;
-  font-size: 14px;
-  font-synthesis: weight;
-  line-height: 1.5;
-}
-
-.page-home .top {
-  border-bottom: 1px solid #e3e7ec;
-  background: #fff;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-
-.page-home .bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 28px;
-  max-width: 1200px;
-  padding: 10px 24px;
-}
-
-.page-home .brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  border-radius: 0;
-  color: inherit;
-  text-decoration: none;
-}
-
-.page-home .mark {
-  width: 32px;
-  height: 32px;
-}
-
-.page-home .wordmark {
-  display: inline;
-  color: #082c4b;
-  font-family: "Space Grotesk", Inter, sans-serif;
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.page-home .tabs {
-  display: flex;
-  flex: 1 1 auto;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  overflow: visible;
-  font-weight: 500;
-}
-
-.page-home .tabs a {
-  flex-direction: row;
-  gap: 0;
-  min-width: 0;
-  min-height: 0;
-  padding: 12px;
-  border-radius: 0;
-  background: none;
-  color: #5b6b7d;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.page-home .tabs a .icon {
-  display: none;
-}
-
-.page-home .tabs a:hover {
-  background: none;
-  color: #0a6b50;
-}
-
-.page-home .tabs a[aria-current="page"] {
-  background: none;
-  box-shadow: inset 0 -2px 0 #0bc78f;
-  color: #082c4b;
-  font-weight: 600;
-}
-
-/* The shared phone rule squeezes every tab into one row. The redesign wraps
-   them at their own width, so a narrow header keeps each name readable. */
-@media (width < 56rem) {
-  .page-home .tabs a {
-    flex: none;
-    min-width: max-content;
-  }
-}
-
-.page-home .state {
-  display: none;
-}
-
-.page-home .account {
-  gap: 16px;
-}
-
-.page-home .account .ghost {
-  min-height: 0;
-  padding: 12px 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  color: #5b6b7d;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.page-home .account .ghost:hover {
-  background: transparent;
-  color: #0a6b50;
-}
-
-.page-home .account .icon {
-  display: none;
-}
-
+/* Home: the runner home design. Its colours come from the shared tokens,
+   so it follows the light and dark theme like every other page. */
 .sample-chip {
   display: inline-flex;
   align-items: center;
   padding: 3px 9px;
   border-radius: 999px;
-  background: #eef1f5;
-  color: #44546a;
+  background: var(--surface-2);
+  color: var(--muted);
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
@@ -1748,25 +1461,18 @@ table.audit td {
 }
 
 .page-home a:hover {
-  color: #0a6b50;
-}
-
-.page-home main {
-  max-width: 1200px;
-  gap: 0;
-  padding: 0;
+  color: var(--link);
 }
 
 .page-home .home {
   display: flex;
   flex-direction: column;
   gap: 36px;
-  padding: 36px 24px 64px;
 }
 
 .page-home .h {
   margin: 0;
-  font-family: "Space Grotesk", Inter, sans-serif;
+  font-family: var(--display);
   font-weight: 600;
   letter-spacing: -0.01em;
 }
@@ -1776,7 +1482,7 @@ table.audit td {
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #5b6b7d;
+  color: var(--muted);
 }
 
 .page-home .hero {
@@ -1802,7 +1508,7 @@ table.audit td {
 .page-home .hero-note {
   max-width: 560px;
   margin: 0;
-  color: #5b6b7d;
+  color: var(--muted);
   font-size: 15px;
 }
 
@@ -1820,14 +1526,15 @@ table.audit td {
   min-height: 48px;
   padding: 0 22px;
   border-radius: 12px;
-  background: #0bc78f;
-  color: #082c4b;
+  background: var(--accent);
+  color: var(--accent-fg);
   font-size: 15px;
   font-weight: 600;
 }
 
 .page-home .review-all-btn:hover {
-  color: #082c4b;
+  background: var(--accent-hover);
+  color: var(--accent-fg);
 }
 
 .page-home .arrow {
@@ -1842,7 +1549,7 @@ table.audit td {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #5b6b7d;
+  color: var(--muted);
   font-size: 12px;
 }
 
@@ -1851,7 +1558,7 @@ table.audit td {
 }
 
 .page-home .agent-star path {
-  fill: #6d3fd1;
+  fill: var(--agent);
 }
 
 .page-home .agent-line {
@@ -1861,8 +1568,7 @@ table.audit td {
 }
 
 .page-home .agent,
-.page-home h1 .agent,
-.page-home .goal-name .agent {
+.page-home h1 .agent {
   display: inline;
   color: inherit;
 }
@@ -1879,16 +1585,28 @@ table.audit td {
   white-space: nowrap;
 }
 
+/* One column on a phone: plan, then goal and key, then activities. From
+   tablet width the side column spans both rows, so the activities follow
+   the plan directly instead of waiting below a tall goal card. */
 .page-home .home-columns {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 28px;
+  display: grid;
+  grid-template-areas: "main" "side" "acts";
+  grid-template-columns: minmax(0, 1fr);
+  gap: 36px 28px;
+  align-items: start;
+}
+
+@media (min-width: 60rem) {
+  .page-home .home-columns {
+    grid-template-areas: "main side" "acts side";
+    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-rows: auto 1fr;
+  }
 }
 
 .page-home .home-main {
   display: flex;
-  flex: 999 1 600px;
+  grid-area: main;
   flex-direction: column;
   gap: 36px;
   min-width: 0;
@@ -1896,7 +1614,7 @@ table.audit td {
 
 .page-home .home-side {
   display: flex;
-  flex: 1 1 300px;
+  grid-area: side;
   flex-direction: column;
   gap: 14px;
   min-width: 0;
@@ -1914,9 +1632,9 @@ table.audit td {
   flex-direction: column;
   gap: 14px;
   padding: 18px 20px;
-  border: 1px solid #c9d0d9;
+  border: 1px solid var(--line-strong);
   border-radius: 14px;
-  background: #fff;
+  background: var(--surface);
   color: inherit;
 }
 
@@ -1952,22 +1670,22 @@ table.audit td {
 
 .page-home .chip-quiet,
 .page-home .chip-approved {
-  background: #eef1f5;
-  color: #44546a;
+  background: var(--surface-2);
+  color: var(--muted);
 }
 
 .page-home .chip-approved {
-  color: #082c4b;
+  color: var(--fg);
 }
 
 .page-home .chip-warn {
-  background: #fff1cc;
-  color: #7a4b00;
+  background: var(--warn-bg);
+  color: var(--warn);
 }
 
 .page-home .chip-watch {
-  background: #e7f8f1;
-  color: #0a6b50;
+  background: var(--accent-soft);
+  color: var(--accent-soft-fg);
 }
 
 .page-home .warn-icon {
@@ -1995,7 +1713,7 @@ table.audit td {
   display: flex;
   flex-wrap: wrap;
   gap: 6px 16px;
-  color: #5b6b7d;
+  color: var(--muted);
   font-size: 12px;
 }
 
@@ -2017,22 +1735,22 @@ table.audit td {
 }
 
 .page-home .swatch-waiting {
-  border: 2px solid #b06a00;
+  border: 2px solid var(--warn-edge);
 }
 
 .page-home .swatch-approved {
-  background: #082c4b;
+  background: var(--fg);
 }
 
 .page-home .swatch-watch {
-  background: #0bc78f;
+  background: var(--green);
 }
 
 .page-home .panel {
   overflow: hidden;
-  border: 1px solid #e3e7ec;
+  border: 1px solid var(--line);
   border-radius: 14px;
-  background: #fff;
+  background: var(--surface);
 }
 
 .page-home .cal {
@@ -2053,13 +1771,13 @@ table.audit td {
 }
 
 .page-home .day b {
-  font-family: "Space Grotesk", Inter, sans-serif;
+  font-family: var(--display);
   font-size: 18px;
   font-weight: 600;
 }
 
 .page-home .day b.muted {
-  color: #8693a3;
+  color: var(--muted);
 }
 
 .page-home .day i {
@@ -2070,27 +1788,27 @@ table.audit td {
 }
 
 .page-home .day-waiting {
-  background: #fff8e6;
+  background: var(--warn-bg);
 }
 
 .page-home .day-waiting i {
-  border: 2px solid #b06a00;
+  border: 2px solid var(--warn-edge);
 }
 
 .page-home .day-approved {
-  background: #f1f4f7;
+  background: var(--surface-2);
 }
 
 .page-home .day-approved i {
-  background: #082c4b;
+  background: var(--fg);
 }
 
 .page-home .day-watch {
-  background: #e7f8f1;
+  background: var(--accent-soft);
 }
 
 .page-home .day-watch i {
-  background: #0bc78f;
+  background: var(--green);
 }
 
 .page-home .cal-row {
@@ -2099,7 +1817,7 @@ table.audit td {
   gap: 16px;
   min-height: 44px;
   padding: 14px 20px;
-  border-top: 1px solid #e3e7ec;
+  border-top: 1px solid var(--line);
   color: inherit;
 }
 
@@ -2132,7 +1850,7 @@ table.audit td {
 }
 
 .page-home .aside-meta {
-  color: #5b6b7d;
+  color: var(--muted);
   font-size: 12px;
 }
 
@@ -2143,17 +1861,26 @@ table.audit td {
 
 .page-home .goal-meta {
   margin-top: 4px;
-  color: #5b6b7d;
+  color: var(--muted);
   font-size: 13px;
 }
 
+/* The countdown is a figure; the target is the agent's own words, often a
+   sentence, so it reads as text under the countdown. */
 .page-home .goal-stats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: 12px;
   padding: 14px 0;
-  border-top: 1px solid #e3e7ec;
-  border-bottom: 1px solid #e3e7ec;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.page-home .goal-days {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
 }
 
 .page-home .goal-num {
@@ -2161,8 +1888,12 @@ table.audit td {
   line-height: 1.1;
 }
 
-.page-home .goal-stats .lbl {
-  margin-top: 4px;
+.page-home .goal-target {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 15px;
+  font-weight: 500;
 }
 
 .page-home .message-card .agent-text {
@@ -2187,16 +1918,16 @@ table.audit td {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #0bc78f;
+  background: var(--green);
 }
 
 .page-home .key-card.soon .key-dot,
 .page-home .key-card.expired .key-dot {
-  background: #b06a00;
+  background: var(--warn-edge);
 }
 
 .page-home .key-card.expired .key-dot {
-  background: #7a4b00;
+  background: var(--danger);
 }
 
 .page-home .key-text {
@@ -2211,7 +1942,7 @@ table.audit td {
 
 .page-home .key-sub {
   display: block;
-  color: #5b6b7d;
+  color: var(--muted);
   font-size: 13px;
 }
 
@@ -2222,8 +1953,11 @@ table.audit td {
 
 .page-home .activities {
   display: flex;
+  grid-area: acts;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
+  container-type: inline-size;
 }
 
 .page-home .activities-scroll {
@@ -2232,7 +1966,6 @@ table.audit td {
 
 .page-home .activities-table {
   width: 100%;
-  min-width: 820px;
   border-collapse: separate;
   border-spacing: 0;
   overflow: clip;
@@ -2246,7 +1979,7 @@ table.audit td {
 .page-home .activities-table th,
 .page-home .activities-table td {
   padding: 16px 12px;
-  border-bottom: 1px solid #e3e7ec;
+  border-bottom: 1px solid var(--line);
   vertical-align: top;
   font-weight: 400;
   text-align: left;
@@ -2255,8 +1988,8 @@ table.audit td {
 
 .page-home .activities-table thead th {
   padding: 12px;
-  background: #fafbfc;
-  color: #5b6b7d;
+  background: var(--surface-2);
+  color: var(--muted);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -2301,7 +2034,7 @@ table.audit td {
 }
 
 .page-home .act-when {
-  color: #5b6b7d;
+  color: var(--muted);
   white-space: nowrap;
 }
 
@@ -2313,7 +2046,7 @@ table.audit td {
 .page-home .act-meta,
 .page-home .score-label,
 .page-home .unrated {
-  color: #5b6b7d;
+  color: var(--muted);
   font-size: 13px;
 }
 
@@ -2326,7 +2059,7 @@ table.audit td {
 }
 
 .page-home .muted {
-  color: #5b6b7d;
+  color: var(--muted);
 }
 
 .page-home .score {
@@ -2335,7 +2068,7 @@ table.audit td {
 }
 
 .page-home .score-of {
-  color: #5b6b7d;
+  color: var(--muted);
   font-size: 12px;
   font-weight: 500;
 }
@@ -2346,20 +2079,16 @@ table.audit td {
 
 .page-home .empty {
   margin: 0;
-  color: #5b6b7d;
+  color: var(--muted);
 }
 
-.page-home .banner {
-  margin: 36px 24px 0;
-}
-
-/* Narrow: each activity is a stack, not a wide table. The table stays for
-   viewports that can show its columns. */
+/* Narrow: each activity is a stack, not a wide table. The table stays where
+   its column is wide enough to show every column. */
 .page-home .activities-stack {
   display: none;
 }
 
-@media (max-width: 900px) {
+@container (width < 780px) {
   .page-home .activities-scroll {
     display: none;
   }
@@ -2374,7 +2103,7 @@ table.audit td {
     flex-direction: column;
     gap: 4px;
     padding: 16px 20px;
-    border-bottom: 1px solid #e3e7ec;
+    border-bottom: 1px solid var(--line);
   }
 
   .page-home .act-card:last-child {

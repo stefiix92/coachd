@@ -60,8 +60,10 @@
 {{- with .Goal}}
 <div class="goal-name"><h2 class="h">{{template "agent" .Name}}</h2><div class="goal-meta">{{.Day}}{{with .Distance}} · {{.}}{{end}}{{with .Elevation}} · {{.}}{{end}}</div></div>
 <div class="goal-stats">
-<div><div class="h goal-num">{{.Days}}</div><div class="lbl">{{.DaysLabel}}</div></div>
-<div><div class="h goal-num">{{if .Target}}{{template "agent" .Target}}{{else}}—{{end}}</div><div class="lbl">Target</div></div>
+<div class="goal-days"><span class="h goal-num">{{.Days}}</span><span class="lbl">{{.DaysLabel}}</span></div>
+{{- with .Target}}
+<div class="goal-target"><span class="lbl">Target</span><div class="agent-line">{{template "agent-star"}}{{template "agent" .}}</div></div>
+{{- end}}
 </div>
 {{- with .Notes}}
 <div class="agent-line">{{template "agent-star"}}{{template "agent" .}}</div>
@@ -86,7 +88,6 @@
 </a>
 {{- end}}
 </aside>
-</div>
 
 <section class="activities">
 <div class="section-line">
@@ -116,7 +117,7 @@
 <tr>
 <td class="act-when">{{.When}}</td>
 <th scope="row" class="act-name"><div class="act-title"><span class="visually-hidden">Untrusted activity name. </span>{{.Name}}</div><div class="act-meta">{{.SportLine}}</div>{{if .Feedback}}<div class="agent-line">{{template "agent-star"}}{{template "agent" .Feedback}}</div>{{end}}</th>
-<td class="num km">{{.Distance}}</td>
+<td class="num{{if .DistanceMuted}} muted{{else}} km{{end}}">{{.Distance}}</td>
 <td class="num">{{.Duration}}</td>
 <td class="num{{if .PaceMuted}} muted{{end}}">{{.Pace}}</td>
 <td class="num">{{.HR}}</td>
@@ -135,7 +136,7 @@
 <div class="act-meta">{{.SportLine}}</div>
 {{if .Feedback}}<div class="agent-line">{{template "agent-star"}}{{template "agent" .Feedback}}</div>{{end}}
 <dl class="act-facts">
-<div><dt class="lbl">km</dt><dd class="km">{{.Distance}}</dd></div>
+<div><dt class="lbl">km</dt><dd class="{{if .DistanceMuted}}muted{{else}}km{{end}}">{{.Distance}}</dd></div>
 <div><dt class="lbl">Time</dt><dd>{{.Duration}}</dd></div>
 <div><dt class="lbl">Pace</dt><dd{{if .PaceMuted}} class="muted"{{end}}>{{.Pace}}</dd></div>
 <div><dt class="lbl">bpm</dt><dd>{{.HR}}</dd></div>
@@ -148,5 +149,7 @@
 </div>
 {{- end}}
 </section>
+</div>
+
 </div>
 {{end}}{{end}}

@@ -13,7 +13,9 @@ package web
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"embed"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -24,6 +26,7 @@ import (
 	"net/http"
 	"path"
 	"strings"
+	"sync"
 	"time"
 
 	"go.opentelemetry.io/otel/trace"
@@ -124,6 +127,10 @@ func New(d Deps) (*Server, error) {
 }
 
 var funcs = template.FuncMap{
+	// asset is a static file's URL with a hash of its content, so a browser
+	// holding an older copy fetches the new one after an upgrade instead of
+	// pairing new pages with an old stylesheet for up to an hour.
+	"asset": assetURL,
 	// plural returns "1 warning" or "n warnings".
 	"plural": func(n int, word string) string {
 		if n == 1 {
@@ -206,8 +213,32 @@ var staticTypes = map[string]string{
 	"favicon.svg":               "image/svg+xml", // the logo on a white tile, for browser tabs
 	"favicon.png":               "image/png",     // the same, for browsers without SVG icons
 	"icon.png":                  "image/png",     // the home-screen icon
-	"inter-latin.woff2":         "font/woff2",    // Inter, Latin, for the home page
-	"space-grotesk-latin.woff2": "font/woff2",    // Space Grotesk, Latin, for the home page headings
+	"inter-latin.woff2":         "font/woff2",    // Inter, Latin, the pages' text
+	"space-grotesk-latin.woff2": "font/woff2",    // Space Grotesk, Latin, the pages' headings
+}
+
+// assetVersions holds a short content hash per embedded asset, computed once.
+var assetVersions = sync.OnceValue(func() map[string]string {
+	v := make(map[string]string, len(staticTypes))
+	for name := range staticTypes {
+		b, err := fs.ReadFile(staticFS, "static/"+name)
+		if err != nil {
+			panic("web: embedded asset " + name + ": " + err.Error()) // the embed list and staticTypes disagree
+		}
+		sum := sha256.Sum256(b)
+		v[name] = hex.EncodeToString(sum[:6])
+	}
+	return v
+})
+
+// assetURL is /static/<name>?v=<content hash>. The query only busts caches:
+// static ignores it.
+func assetURL(name string) (string, error) {
+	v, ok := assetVersions()[name]
+	if !ok {
+		return "", fmt.Errorf("web: unknown asset %q", name)
+	}
+	return "/static/" + name + "?v=" + v, nil
 }
 
 // static serves the embedded assets, cacheable for an hour.
