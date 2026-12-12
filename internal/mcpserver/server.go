@@ -26,6 +26,11 @@ import (
 // maxBodyBytes caps an MCP request body.
 const maxBodyBytes = 1 << 20
 
+// sseKeepAlive is how often an open MCP event stream gets a comment line.
+// Proxies and the server's write deadline drop a silent stream; clients
+// treat that as the session disconnecting. Tests shorten it.
+var sseKeepAlive = 15 * time.Second
+
 // SyncRequester starts an agent-requested Garmin sync (ingest.Service).
 type SyncRequester interface {
 	RequestSync(ctx context.Context) ingest.RequestResult
@@ -87,13 +92,24 @@ func New(d Deps, version string) *mcp.Server {
 // the request context. go-sdk's localhost (DNS-rebinding) guard stays on; it
 // only fires when the listener's local address is loopback while Host is not
 // (for example a same-netns proxy), so it is no substitute for auth.
+//
+// The server's ReadTimeout and WriteTimeout are absolute deadlines on the
+// whole response. A live session holds an SSE response open and sends nothing
+// while the agent thinks, so those deadlines, and a proxy's idle timeout,
+// close it. The deadlines are lifted here, and a silent event stream gets a
+// comment line on sseKeepAlive so the session stays up.
 func Handler(s *mcp.Server) http.Handler {
 	h := mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return s },
 		&mcp.StreamableHTTPOptions{Stateless: true})
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		rc := http.NewResponseController(w)
+		_ = rc.SetWriteDeadline(time.Time{})
+		_ = rc.SetReadDeadline(time.Time{})
 		if r.Body != nil {
 			r.Body = http.MaxBytesReader(w, r.Body, maxBodyBytes)
 		}
-		h.ServeHTTP(w, r)
+		kw := startSSEKeepAlive(w, r.Context())
+		defer kw.stop()
+		h.ServeHTTP(kw, r)
 	})
 }
