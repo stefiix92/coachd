@@ -40,7 +40,7 @@ import (
 //go:embed templates/*.html
 var templateFS embed.FS
 
-//go:embed static/app.js static/app.css static/favicon.svg static/favicon.png static/icon.png
+//go:embed static/app.js static/app.css static/favicon.svg static/favicon.png static/icon.png static/inter-latin.woff2 static/space-grotesk-latin.woff2 static/fonts-license.txt
 var staticFS embed.FS
 
 // Deps are the server's collaborators.
@@ -61,6 +61,8 @@ type Deps struct {
 	// GarminKey shows and renews the Garmin key; nil means the page offers
 	// no renewal.
 	GarminKey GarminKey
+	// Demo is COACHD_DEMO: the page says the data is a sample.
+	Demo bool
 }
 
 // Server is the runner's web page.
@@ -79,7 +81,7 @@ type Server struct {
 const (
 	// maxBody caps every request body.
 	maxBody = 64 << 10
-	csp     = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; " +
+	csp     = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; " +
 		"form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
 	layoutFile = "templates/layout.html"
 )
@@ -199,11 +201,13 @@ func limitBody(next http.Handler) http.Handler {
 // staticTypes lists the embedded assets with fixed content types, so they do
 // not depend on the host's MIME tables.
 var staticTypes = map[string]string{
-	"app.js":      "text/javascript; charset=utf-8",
-	"app.css":     "text/css; charset=utf-8",
-	"favicon.svg": "image/svg+xml", // the logo on a white tile, for browser tabs
-	"favicon.png": "image/png",     // the same, for browsers without SVG icons
-	"icon.png":    "image/png",     // the home-screen icon
+	"app.js":                    "text/javascript; charset=utf-8",
+	"app.css":                   "text/css; charset=utf-8",
+	"favicon.svg":               "image/svg+xml", // the logo on a white tile, for browser tabs
+	"favicon.png":               "image/png",     // the same, for browsers without SVG icons
+	"icon.png":                  "image/png",     // the home-screen icon
+	"inter-latin.woff2":         "font/woff2",    // Inter, Latin, for the home page
+	"space-grotesk-latin.woff2": "font/woff2",    // Space Grotesk, Latin, for the home page headings
 }
 
 // static serves the embedded assets, cacheable for an hour.
@@ -241,6 +245,7 @@ type errorPage struct {
 type view struct {
 	SignedIn bool
 	Builtin  bool   // builtin mode: the layout links Connected apps
+	Demo     bool   // demo mode: the header says the data is a sample
 	Name     string // the page template, for page-specific layout
 	Path     string // the request path, to mark the current navigation link
 	Page     any
@@ -256,7 +261,7 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, status int, name
 	}
 	_, signedIn := s.session(r)
 	var buf bytes.Buffer
-	if err := t.ExecuteTemplate(&buf, "layout", view{SignedIn: signedIn, Builtin: s.d.Builtin, Name: name, Path: r.URL.Path, Page: data}); err != nil {
+	if err := t.ExecuteTemplate(&buf, "layout", view{SignedIn: signedIn, Builtin: s.d.Builtin, Demo: s.d.Demo, Name: name, Path: r.URL.Path, Page: data}); err != nil {
 		s.internalError(w, r, err, false)
 		return
 	}

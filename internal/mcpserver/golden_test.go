@@ -15,6 +15,7 @@ import (
 
 	"github.com/google/jsonschema-go/jsonschema"
 
+	"github.com/stefiix92/coachd/internal/civil"
 	"github.com/stefiix92/coachd/internal/ingest"
 	"github.com/stefiix92/coachd/internal/store"
 )
@@ -457,6 +458,7 @@ func TestToolResultsMatchOutputSchema(t *testing.T) {
 		"send_message":     resolvedOutput[sendMessageOut](t, advertised, "send_message", (*svc).sendMessage),
 		"log_checkin":      resolvedOutput[logCheckinOut](t, advertised, "log_checkin", (*svc).logCheckin),
 		"get_profile":      resolvedOutput[profileOut](t, advertised, "get_profile", (*svc).getProfile),
+		"rate_activity":    resolvedOutput[rateActivityOut](t, advertised, "rate_activity", (*svc).rateActivity),
 	}
 	if len(schemas) != len(advertised) {
 		t.Fatalf("%d schemas for %d advertised tools", len(schemas), len(advertised))
@@ -527,6 +529,14 @@ func TestToolResultsMatchOutputSchema(t *testing.T) {
 		call("delete_note", "delete_note", map[string]any{"id": n["note"].(map[string]any)["id"]})
 		call("send_message", "send_message", map[string]any{"text": "x"})
 		call("log_checkin", "log_checkin", map[string]any{"mood": 4, "note": "x"})
+		if err := e.db.UpsertActivity(context.Background(), store.Activity{
+			ID: 1, StartLocal: testNow, StartUTC: testNow.UTC(), Date: civil.Date{Year: 2026, Month: 10, Day: 23},
+			WeekStart: civil.Date{Year: 2026, Month: 10, Day: 19}, TypeKey: "running", Sport: store.SportRunning,
+			NameUntrusted: "Demo easy run",
+		}, []byte(`{}`)); err != nil {
+			t.Fatal(err)
+		}
+		call("rate_activity", "rate_activity", map[string]any{"activity_id": 1, "score": 8.4, "label": "Held", "feedback": "All four."})
 	}
 	for tool := range schemas {
 		if checked[tool] == 0 {

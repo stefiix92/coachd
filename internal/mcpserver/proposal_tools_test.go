@@ -393,6 +393,7 @@ func writeCalls(pendingID string) map[string]map[string]any {
 		"request_sync":    {},
 		"send_message":    {"text": "hi"},
 		"log_checkin":     {"mood": 3},
+		"rate_activity":   {"activity_id": 1, "score": 7.0, "label": "Easy enough", "feedback": "Stayed easy."},
 	}
 }
 

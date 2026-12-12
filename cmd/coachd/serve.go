@@ -303,7 +303,7 @@ func runServe(ctx context.Context, cfg *config.Config, g ingest.Garmin, iv inges
 			return fmt.Errorf("passkeys: %w", err)
 		}
 		webDeps := web.Deps{DB: db, Passkeys: pk, TZ: cfg.TZ, Now: time.Now,
-			Log: tel.Logger, Metrics: tel.Metrics, Tracer: tel.Tracer}
+			Log: tel.Logger, Metrics: tel.Metrics, Tracer: tel.Tracer, Demo: cfg.Demo}
 		if ex, ok := g.(garminkey.Exchanger); ok {
 			webDeps.GarminKey = keyRenewer{keys: keys, g: ex}
 		}

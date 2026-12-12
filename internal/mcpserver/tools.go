@@ -64,7 +64,8 @@ func (s *svc) register(srv *mcp.Server) {
 	addTool(s, srv, &mcp.Tool{Name: "list_activities", Annotations: read(), Description: "Activity summaries for " +
 		"from..to (inclusive, at most 366 days), newest first, optionally one sport. Pages hold up to 100 " +
 		"(default 50); pass next_cursor back as cursor for the next page. next_cursor is null on the last page. " +
-		"start_local is the start instant in the runner's timezone, so its date can differ from date for activities recorded in another timezone." + descSuffix},
+		"start_local is the start instant in the runner's timezone, so its date can differ from date for activities recorded in another timezone. " +
+		"agent_rating is the agent's score, label and feedback for the activity, absent until rate_activity stores one; it is not perceived." + descSuffix},
 		auth.ScopeRead, s.listActivities)
 
 	addTool(s, srv, &mcp.Tool{Name: "get_activity", Annotations: read(), Description: "One activity by ID. " +
@@ -75,7 +76,8 @@ func (s *svc) register(srv *mcp.Server) {
 		"laps and series also add workout: the steps the watch followed; the steps as executed, with seconds " +
 		"inside, below and above each heart-rate or pace range; and proposal_id, the delivered proposal it " +
 		"carried out. start_local is the start instant in the runner's timezone, so its " +
-		"date can differ from date for activities recorded in another timezone." + descSuffix},
+		"date can differ from date for activities recorded in another timezone. agent_rating is the agent's score, label and " +
+		"feedback, absent until rate_activity stores one; it is not perceived." + descSuffix},
 		auth.ScopeRead, s.getActivity)
 
 	addTool(s, srv, &mcp.Tool{Name: "get_summaries", Annotations: read(), Description: "Numbers computed at ingest " +
@@ -92,6 +94,7 @@ func (s *svc) register(srv *mcp.Server) {
 	s.registerProposals(srv)
 	s.registerMessages(srv)
 	s.registerCheckins(srv)
+	s.registerRatings(srv)
 }
 
 // localWrite says a write tool changes nothing outside coachd.
@@ -216,6 +219,8 @@ type activityOut struct {
 	Perceived        perceivedOut         `json:"perceived" jsonschema:"The runner's own rating after the activity, entered on the watch; read from the FIT file"`
 	GarminDerived    activityGarminOut    `json:"garmin_derived" jsonschema:"Garmin's proprietary estimates for the activity; all null for an activity from intervals.icu"`
 	IntervalsDerived activityIntervalsOut `json:"intervals_derived" jsonschema:"intervals.icu's own estimates for the activity; all null for an activity from Garmin. Not on Garmin's scales: never add them to garmin_derived values"`
+	// AgentRating is omitted until the agent stores one. It is not Perceived.
+	AgentRating *agentRatingOut `json:"agent_rating,omitempty" jsonschema:"The agent's rating and feedback; omitted when the agent has not rated the activity. Not the runner's perceived rating"`
 }
 
 type activityIntervalsOut struct {
@@ -431,6 +436,9 @@ func (s *svc) listActivities(ctx context.Context, in listActivitiesInput) (listA
 	for _, a := range acts {
 		out.Activities = append(out.Activities, s.activity(a))
 	}
+	if err := s.applyRatings(ctx, out.Activities); err != nil {
+		return listActivitiesOut{}, err
+	}
 	if next != "" {
 		out.NextCursor = &next
 	}
@@ -465,6 +473,14 @@ func (s *svc) getActivity(ctx context.Context, in getActivityInput) (getActivity
 		return getActivityOut{}, err
 	}
 	out := getActivityOut{activityOut: s.activity(a)}
+	ratings, err := s.DB.ActivityRatings(ctx, []int64{a.ID})
+	if err != nil {
+		return getActivityOut{}, err
+	}
+	if r, ok := ratings[a.ID]; ok {
+		rated := s.ratingOut(r)
+		out.AgentRating = &rated
+	}
 	if detail == "summary" {
 		return out, nil
 	}
