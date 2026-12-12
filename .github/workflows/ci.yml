@@ -17,7 +17,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version: '1.27'
+          go-version: '1.27.5'
       - run: test -z "$(gofmt -l .)"
       - run: go vet ./...
       # Pinned: Dependabot cannot bump `go run` versions, so update these by
