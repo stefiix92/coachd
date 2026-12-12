@@ -4,6 +4,14 @@ Notable changes to coachd. The format follows [Keep a Changelog](https://keepach
 
 The release workflow publishes the section whose heading matches the pushed tag as the release notes.
 
+## [0.8.1] - 2026-12-12
+
+### Fixed
+
+- **One design on every page:** 0.8.0's redesign reached the home page only, so Notes, Devices, Passkeys, Apps and Audit kept the old header, dark-only colours and their own widths. Every page now shares the header, the fonts, the page width and light and dark colours that follow the system setting, the home page included. Reading and form pages keep a narrower column.
+- **Home layout:** leftover rules from the old home page squeezed the new layout and left a gap on a wide screen. Recent activities now sit under the next two weeks, the goal target reads as a sentence under the countdown, the activity table switches to stacked cards when its column is narrow, and an activity without a distance (strength, jump rope) shows a dash instead of 0 km.
+- **Broken page after an upgrade:** the stylesheet and script were cached for an hour under a fixed URL, so a browser could show new pages with the old stylesheet. Their links now carry a content hash, so an upgrade loads the new files at once.
+
 ## [0.8.0] - 2026-12-12
 
 ### Added
