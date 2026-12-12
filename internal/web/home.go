@@ -78,11 +78,11 @@ type goalView struct {
 // activityRow is one recent activity. Name is untrusted source text.
 // Feedback and Label are the agent's, empty when it has not rated the activity.
 type activityRow struct {
-	When, Name, SportLine               string
-	Distance, Duration, Pace, HR, Climb string
-	PaceMuted, ClimbMuted               bool
-	Feedback, Label, Score              string
-	Rated                               bool
+	When, Name, SportLine                string
+	Distance, Duration, Pace, HR, Climb  string
+	DistanceMuted, PaceMuted, ClimbMuted bool
+	Feedback, Label, Score               string
+	Rated                                bool
 }
 
 // dateParts splits a date for the pages' calendar badges: "Fri", "23", "Oct".
@@ -335,9 +335,10 @@ func newGoalView(g store.Goal) *goalView {
 func activityView(a store.Activity, rating *store.ActivityRating, tz *time.Location) activityRow {
 	row := activityRow{
 		When: day(a.Date), Name: a.NameUntrusted,
-		SportLine: sportLine(a, tz), Distance: kmText(a.DistanceM),
-		Duration: clock(a.DurationS), HR: bpmText(a.AvgHR),
+		SportLine: sportLine(a, tz),
+		Duration:  clock(a.DurationS), HR: bpmText(a.AvgHR),
 	}
+	row.Distance, row.DistanceMuted = kmText(a.DistanceM)
 	row.Pace, row.PaceMuted = paceOrPower(a)
 	row.Climb, row.ClimbMuted = climbText(a.ElevGainM)
 	if rating != nil {
@@ -376,13 +377,15 @@ func sportName(a store.Activity) string {
 	}
 }
 
-func kmText(m float64) string {
+// kmText is the distance in km, or a dash for an activity without one
+// (strength, jump rope), like the pace and climb columns.
+func kmText(m float64) (string, bool) {
 	s := strconv.FormatFloat(m/1000, 'f', 2, 64)
 	s = strings.TrimRight(strings.TrimRight(s, "0"), ".")
-	if s == "" || s == "-0" {
-		return "0"
+	if s == "" || s == "0" || s == "-0" {
+		return "—", true
 	}
-	return s
+	return s, false
 }
 
 func clock(sec float64) string {

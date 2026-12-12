@@ -1,4 +1,4 @@
-The home page uses Latin subsets of Inter and Space Grotesk,
+Every page uses Latin subsets of Inter and Space Grotesk,
 both under the SIL Open Font License 1.1.
 
 Inter

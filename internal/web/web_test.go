@@ -599,6 +599,33 @@ func TestHomeNoPasskeyBanner(t *testing.T) {
 	}
 }
 
+// TestAssetURLsVersioned checks that pages link the stylesheet and script
+// with a content hash, so an upgrade never pairs new pages with a cached old
+// stylesheet, and that the versioned URL is served.
+func TestAssetURLsVersioned(t *testing.T) {
+	ts := newTestServer(t)
+	body := ts.do(t, "GET", "/login", nil, nil).Body.String()
+	for name, ctype := range map[string]string{"app.css": "text/css", "app.js": "text/javascript"} {
+		url, err := assetURL(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.HasPrefix(url, "/static/"+name+"?v=") || len(url) != len("/static/"+name+"?v=")+12 {
+			t.Errorf("asset URL %q", url)
+		}
+		if !strings.Contains(body, `"`+url+`"`) {
+			t.Errorf("page does not link %s", url)
+		}
+		rec := ts.do(t, "GET", url, nil, nil)
+		if rec.Code != http.StatusOK || !strings.HasPrefix(rec.Header().Get("Content-Type"), ctype) {
+			t.Errorf("GET %s: status %d, Content-Type %q", url, rec.Code, rec.Header().Get("Content-Type"))
+		}
+	}
+	if _, err := assetURL("nope.css"); err == nil {
+		t.Error("unknown asset: no error")
+	}
+}
+
 func TestStaticAssets(t *testing.T) {
 	ts := newTestServer(t)
 	for path, ctype := range map[string]string{"/static/app.js": "text/javascript", "/static/app.css": "text/css",
@@ -743,6 +770,36 @@ func TestHomeNoMessagesNoSection(t *testing.T) {
 	ts := newTestServer(t)
 	if body := ts.do(t, "GET", "/", nil, nil).Body.String(); strings.Contains(body, "Messages") {
 		t.Errorf("home has a Messages heading without messages")
+	}
+}
+
+// TestHomeGoalTarget checks that the goal's target, the agent's own words
+// and often a sentence, shows as text under the countdown, not as a figure.
+func TestHomeGoalTarget(t *testing.T) {
+	ts := newTestServer(t)
+	target := "Enjoy it, finish comfortably within the 15 h cut-off, run the runnable parts."
+	if _, err := ts.db.SetGoal(context.Background(), store.Goal{Name: "Trail 69K", Date: ts.today().AddDays(112),
+		Sport: store.SportTrailRunning, Target: target, CreatedBy: "agent", CreatedAt: t0}); err != nil {
+		t.Fatal(err)
+	}
+	body := ts.do(t, "GET", "/", nil, nil).Body.String()
+	if !strings.Contains(body, `<div class="goal-target"><span class="lbl">Target</span>`) || !strings.Contains(body, agentSpan(target)) {
+		t.Errorf("home lacks the target as text")
+	}
+	if n := strings.Count(body, `class="h goal-num"`); n != 1 {
+		t.Errorf("home has %d goal figures, want 1 (the countdown)", n)
+	}
+}
+
+func TestKmText(t *testing.T) {
+	for _, c := range []struct {
+		m     float64
+		want  string
+		muted bool
+	}{{0, "—", true}, {4, "—", true}, {8040, "8.04", false}, {10000, "10", false}, {24800, "24.8", false}} {
+		if got, muted := kmText(c.m); got != c.want || muted != c.muted {
+			t.Errorf("kmText(%v) = %q, %v; want %q, %v", c.m, got, muted, c.want, c.muted)
+		}
 	}
 }
 
