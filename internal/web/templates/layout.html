@@ -16,7 +16,7 @@
 <body class="page-{{.Name}}">
 <header class="top">
 <div class="bar">
-<a class="brand" href="/" aria-label="coachd home">{{template "mark"}}</a>
+<a class="brand" href="/" aria-label="coachd home">{{template "mark"}}<span class="wordmark">coachd</span></a>
 <nav class="tabs" aria-label="Pages">
 {{- template "tab" (tab .Path "/" "Home")}}
 {{- template "tab" (tab .Path "/notes" "Notes")}}
@@ -26,6 +26,7 @@
 {{- template "tab" (tab .Path "/audit" "Audit")}}
 </nav>
 <div class="account">
+{{- if .Demo}}<span class="sample-chip">Sample data</span>{{end}}
 {{- if .SignedIn}}
 <span class="state signed-in">Signed in</span>
 <form method="post" action="/logout"><button type="submit" class="ghost">{{template "i-logout"}}<span>Sign out</span></button></form>
@@ -51,6 +52,11 @@
 {{/* agent shows agent-written text: escaped by html/template, never
      template.HTML, and visibly labelled. */}}
 {{define "agent"}}<span class="agent"><span class="agent-label">written by the agent</span> <span class="agent-text">{{.}}</span></span>{{end}}
+
+{{/* agent-star is the mark beside text the agent wrote, on the home page. */}}
+{{define "agent-star"}}<svg class="agent-star" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M6 0l1.6 4.4L12 6 7.6 7.6 6 12 4.4 7.6 0 6l4.4-1.6z"/></svg>{{end}}
+{{define "i-arrow"}}<svg class="arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><path d="M3 8h10M9 4l4 4-4 4"/></svg>{{end}}
+{{define "i-warn-sm"}}<svg class="warn-icon" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" focusable="false"><path d="M6 1.5l5 9H1zM6 5v2.5M6 9v.2"/></svg>{{end}}
 
 {{define "no-passkey"}}<p class="banner">No passkey enrolled. On the host, run: <code>docker compose exec coachd /coachd enroll</code></p>{{end}}
 

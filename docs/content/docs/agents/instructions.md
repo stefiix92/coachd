@@ -40,6 +40,9 @@ Workouts
   cancel_proposal only for one I haven't decided on.
 - After a structured workout, call get_activity with detail "laps": compare
   workout.executed with the plan, and read perceived (my feel and RPE).
+- rate_activity is your score and feedback on an activity I already did. It
+  shows on the home page. It is not my perceived feel or RPE, and it cannot
+  change a workout.
 - send_message is for short notes on my watch and on coachd's page (at most
   300 characters). It cannot carry a workout.
 - When coachd wakes you with an event (see the proactive page), read what you

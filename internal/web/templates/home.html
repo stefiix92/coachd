@@ -2,73 +2,131 @@
 {{define "content"}}{{with .Page}}
 {{if .NoPasskey}}{{template "no-passkey"}}{{end}}
 <div class="home">
-<section class="review">
-<div class="section-head">
-<h1>Waiting for review</h1>
-{{- if .Pending}}<span class="count">{{len .Pending}}<span class="visually-hidden"> waiting</span></span>{{end}}
-{{- if ge (len .Pending) 2}}<a class="button review-all-link" href="/review">Review all</a>{{end}}
+<section class="hero">
+<div class="hero-copy">
+<div class="lbl">{{.Today}}</div>
+<h1 class="h">{{.WaitingTitle}}</h1>
+<p class="hero-note">Nothing reaches your watch until you approve it here with your passkey.</p>
 </div>
+<div class="hero-actions">
+{{- if .ReviewAll}}
+<a class="review-all-btn" href="/review">Review all {{.PendingCount}}{{template "i-arrow"}}</a>
+{{- end}}
+<div class="agent-legend">{{template "agent-star"}}<span>marks text written by your agent</span></div>
+</div>
+</section>
+
+<div class="home-columns">
+<div class="home-main">
+<section class="waiting">
 {{- if .Pending}}
-<ul class="rows">
+<div class="wait-cards">
 {{- range .Pending}}
-<li>{{template "row" .}}</li>
+<a class="wait-card" href="/p/{{.ID}}">
+<div class="wait-top"><span class="lbl">{{.Day}}</span><span class="chip chip-{{.ChipKind}}">{{if eq .ChipKind "warn"}}{{template "i-warn-sm"}}{{end}}{{.Chip}}</span></div>
+<div class="agent-line">{{template "agent-star"}}{{template "agent" .Name}}</div>
+<span class="review-link">Review →</span>
+</a>
 {{- end}}
-</ul>
-{{- else}}
-<div class="empty-state">{{template "i-check"}}<p class="empty">No workout is waiting for review.</p></div>
-{{- end}}
-</section>
-<section class="upcoming">
-<div class="section-head"><h2>Approved, next 14 days</h2></div>
-{{- if .Upcoming}}
-<ul class="rows">
-{{- range .Upcoming}}
-<li>{{template "row" .}}</li>
-{{- end}}
-</ul>
-{{- else}}
-<div class="empty-state">{{template "i-calendar"}}<p class="empty">No approved workout in the next 14 days.</p></div>
-{{- end}}
-</section>
-{{- if .Messages}}
-<section class="messages">
-<div class="section-head"><h2>Messages</h2></div>
-<p class="meta">Written by your agent</p>
-<ul class="rows">
-{{- range .Messages}}
-<li><span class="row-main"><span class="row-sub">{{.At}}</span><span class="row-title">{{template "agent" .Text}}</span></span></li>
-{{- end}}
-</ul>
-</section>
-{{- end}}
-<section class="goal">
-<div class="section-head"><h2>Goal</h2></div>
-{{- with .Goal}}
-<div class="card goal-card">
-<p class="goal-countdown">{{template "i-flag"}}<span>{{.Countdown}}</span></p>
-<p class="goal-name">{{template "agent" .Name}}</p>
-<p class="meta">{{.Day}} · {{.Sport}}{{with .Distance}} · {{.}}{{end}}{{with .Elevation}} · {{.}}{{end}}</p>
-{{- if or .Target .Notes}}
-<dl class="facts">
-{{- with .Target}}
-<div><dt>Target</dt><dd>{{template "agent" .}}</dd></div>
-{{- end}}
-{{- with .Notes}}
-<div><dt>Notes</dt><dd>{{template "agent" .}}</dd></div>
-{{- end}}
-</dl>
-{{- end}}
-<p class="meta hint">Read only: the agent sets the goal.</p>
 </div>
+{{- end}}
+</section>
+
+<section class="fortnight">
+<div class="section-line">
+<h2 class="h">Next two weeks</h2>
+<div class="legend">
+<span><i class="swatch swatch-waiting"></i>Waiting</span>
+<span><i class="swatch swatch-approved"></i>Approved</span>
+<span><i class="swatch swatch-watch"></i>On the watch</span>
+</div>
+</div>
+<div class="panel">
+<div class="cal">
+{{- range .Days}}
+<div class="day{{if .Kind}} day-{{.Kind}}{{end}}"><span class="lbl">{{.Weekday}}</span><b{{if .Muted}} class="muted"{{end}}>{{.Num}}</b><i></i></div>
+{{- end}}
+</div>
+{{- range .Upcoming}}
+<a class="cal-row" href="/p/{{.ID}}"><span class="lbl cal-date">{{.Day}}</span><span class="cal-name">{{template "agent" .Name}}</span><span class="chip chip-{{.ChipKind}} status-{{.Status}}">{{.Chip}}</span></a>
+{{- end}}
+</div>
+</section>
+</div>
+
+<aside class="home-side">
+<section class="panel goal-panel">
+<div class="panel-top"><span class="lbl">Goal</span><span class="aside-meta">Set by your agent</span></div>
+{{- with .Goal}}
+<div class="goal-name"><h2 class="h">{{template "agent" .Name}}</h2><div class="goal-meta">{{.Day}}{{with .Distance}} · {{.}}{{end}}{{with .Elevation}} · {{.}}{{end}}</div></div>
+<div class="goal-stats">
+<div><div class="h goal-num">{{.Days}}</div><div class="lbl">{{.DaysLabel}}</div></div>
+<div><div class="h goal-num">{{if .Target}}{{template "agent" .Target}}{{else}}—{{end}}</div><div class="lbl">Target</div></div>
+</div>
+{{- with .Notes}}
+<div class="agent-line">{{template "agent-star"}}{{template "agent" .}}</div>
+{{- end}}
 {{- else}}
-<div class="empty-state">{{template "i-flag"}}<p class="empty">No active goal.</p></div>
+<p class="empty">No active goal.</p>
 {{- end}}
 </section>
+
+{{- range .Messages}}
+<section class="panel message-card">
+<div class="panel-top"><span class="lbl">Message</span><span class="aside-meta">{{.At}}</span></div>
+<div class="agent-line">{{template "agent-star"}}{{template "agent" .Text}}</div>
+</section>
+{{- end}}
+
 {{- with .Key}}
-<section class="garmin-key">
-<div class="section-head"><h2>Garmin key</h2></div>
-<a class="row{{if .Soon}} warn{{end}}" href="/garmin"><span class="row-main"><span class="row-title">{{if .Expired}}Expired {{.Day}}{{else}}Valid until {{.Day}}{{end}}</span><span class="row-sub">{{if .Soon}}<span class="pill warn">{{template "i-alert"}}{{.Countdown}}: renew</span>{{else}}{{.Countdown}}{{end}}</span></span>{{template "i-chevron"}}</a>
-</section>
+<a class="panel key-card{{if .Soon}} soon{{end}}{{if .Expired}} expired{{end}}" href="/garmin">
+<i class="key-dot"></i>
+<span class="key-text"><span class="key-title">{{if .Expired}}Garmin key expired{{else}}Garmin key valid{{end}}</span><span class="key-sub">{{if .Expired}}Expired {{.Day}}{{else if .Soon}}Until {{.Day}} · {{.Countdown}}: renew{{else}}Until {{.Day}} · {{.Countdown}}{{end}}</span></span>
+<span class="key-go">Renew</span>
+</a>
 {{- end}}
+</aside>
+</div>
+
+<section class="activities">
+<div class="section-line">
+<h2 class="h">Recent activities</h2>
+<span class="aside-meta">Read only · your agent writes the rating and the feedback</span>
+</div>
+{{- if .NoActivities}}
+<div class="panel empty-activities"><p class="empty">No activities yet.</p></div>
+{{- else}}
+<div class="panel activities-scroll">
+<table class="activities-table">
+<thead>
+<tr>
+<th scope="col">Date</th>
+<th scope="col">Activity</th>
+<th scope="col" class="num">km</th>
+<th scope="col" class="num">Time</th>
+<th scope="col" class="num">Pace</th>
+<th scope="col" class="num">bpm</th>
+<th scope="col" class="num">Climb</th>
+<th scope="col">Agent rating</th>
+</tr>
+</thead>
+<tbody>
+{{- range .Activities}}
+<tr>
+<td class="act-when">{{.When}}</td>
+<th scope="row" class="act-name"><div class="act-title"><span class="visually-hidden">Untrusted activity name. </span>{{.Name}}</div><div class="act-meta">{{.SportLine}}</div>{{if .Feedback}}<div class="agent-line">{{template "agent-star"}}{{template "agent" .Feedback}}</div>{{end}}</th>
+<td class="num km">{{.Distance}}</td>
+<td class="num">{{.Duration}}</td>
+<td class="num{{if .PaceMuted}} muted{{end}}">{{.Pace}}</td>
+<td class="num">{{.HR}}</td>
+<td class="num{{if .ClimbMuted}} muted{{end}}">{{if not .ClimbMuted}}+{{end}}{{.Climb}}</td>
+<td class="act-rating">{{if .Rated}}<div class="h score">{{.Score}}<span class="score-of"> /10</span></div><div class="score-label">{{template "agent" .Label}}</div>{{else}}<div class="unrated">Not rated yet</div>{{end}}</td>
+</tr>
+{{- end}}
+</tbody>
+</table>
+</div>
+{{- end}}
+</section>
 </div>
 {{end}}{{end}}

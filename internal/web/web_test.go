@@ -19,11 +19,12 @@ import (
 
 	"github.com/stefiix92/coachd/internal/auth"
 	"github.com/stefiix92/coachd/internal/civil"
+	"github.com/stefiix92/coachd/internal/fitdata"
 	"github.com/stefiix92/coachd/internal/passkey/passkeytest"
 	"github.com/stefiix92/coachd/internal/store"
 )
 
-const wantCSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; " +
+const wantCSP = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; " +
 	"form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
 
 func checkPageHeaders(t *testing.T, name string, h http.Header, cache string) {
@@ -522,7 +523,9 @@ func TestHomeLists(t *testing.T) {
 	pend := ts.addProposal(t, "pending past", today.AddDays(-1), store.ProposalPending, `[{"code":"a","message":"a"},{"code":"b","message":"b"}]`)
 	appr := ts.addProposal(t, "approved soon", today.AddDays(3), store.ProposalApproved, "")
 	deliv := ts.addProposal(t, "delivered edge", today.AddDays(14), store.ProposalDelivered, "")
-	far := ts.addProposal(t, "approved far", today.AddDays(15), store.ProposalApproved, "")
+	// The grid is the next two Monday weeks, so a workout just past the old
+	// 14-day window can still sit in it; this one is after that Sunday.
+	far := ts.addProposal(t, "approved far", today.AddDays(20), store.ProposalApproved, "")
 	old := ts.addProposal(t, "delivered yesterday", today.AddDays(-1), store.ProposalDelivered, "")
 	decl := ts.addProposal(t, "declined", today.AddDays(2), store.ProposalDeclined, "")
 	body := ts.do(t, "GET", "/", nil, nil).Body.String()
@@ -697,8 +700,8 @@ func TestHomeShowsMessages(t *testing.T) {
 		add(fmt.Sprintf("msg-%d", i), t0.Add(-time.Duration(7-i)*time.Hour))
 	}
 	body := ts.do(t, "GET", "/", nil, nil).Body.String()
-	if !strings.Contains(body, "Messages") || !strings.Contains(body, "Written by your agent") {
-		t.Errorf("home lacks the Messages section")
+	if !strings.Contains(body, "Message") || !strings.Contains(body, "written by the agent") {
+		t.Errorf("home lacks the message card")
 	}
 	prev := -1
 	for i := 6; i >= 2; i-- {
@@ -713,8 +716,8 @@ func TestHomeShowsMessages(t *testing.T) {
 			t.Errorf("home shows %q", gone)
 		}
 	}
-	// t0 is 09:00 UTC; msg-6 is one hour earlier: 08:00 UTC = 10:00 local.
-	if !strings.Contains(body, "2026-10-23 10:00:00") {
+	// t0 is 09:00 UTC; msg-6 is one hour earlier: 08:00 UTC = 10:00 local, today.
+	if !strings.Contains(body, "Today 10:00") {
 		t.Errorf("home lacks the newest message time in the runner's timezone")
 	}
 }
@@ -740,5 +743,61 @@ func TestHomeNoMessagesNoSection(t *testing.T) {
 	ts := newTestServer(t)
 	if body := ts.do(t, "GET", "/", nil, nil).Body.String(); strings.Contains(body, "Messages") {
 		t.Errorf("home has a Messages heading without messages")
+	}
+}
+
+func TestHomeActivitiesAndAgentRating(t *testing.T) {
+	ts := newTestServer(t)
+	ctx := context.Background()
+	day := ts.today().AddDays(-1)
+	start := time.Date(day.Year, day.Month, day.Day, 6, 42, 0, 0, ts.srv.d.TZ)
+	hr := 157.0
+	power := 192.0
+	rated := store.Activity{
+		ID: 11, StartLocal: start, StartUTC: start.UTC(), Date: day, WeekStart: day.WeekStart(),
+		TypeKey: "running", Sport: store.SportRunning, NameUntrusted: `<script>pace</script>`,
+		DistanceM: 8040, DurationS: 2178, ElevGainM: 38, AvgHR: &hr,
+	}
+	plain := store.Activity{
+		ID: 12, StartLocal: start.Add(time.Hour), StartUTC: start.Add(time.Hour).UTC(), Date: day, WeekStart: day.WeekStart(),
+		TypeKey: "indoor_cycling", Sport: store.SportCycling, NameUntrusted: "Zwift — sweet spot",
+		DistanceM: 24800, DurationS: 2892, AvgPowerW: &power,
+	}
+	if err := ts.db.UpsertActivity(ctx, rated, []byte(`{}`)); err != nil {
+		t.Fatal(err)
+	}
+	if err := ts.db.UpsertActivity(ctx, plain, []byte(`{}`)); err != nil {
+		t.Fatal(err)
+	}
+	// The runner's own FIT rating must not appear as the agent rating.
+	feel, rpe := 80, 6.5
+	if err := ts.db.PutActivityDetail(ctx, 11, store.ActivityDetail{Perceived: fitdata.Perceived{FeelPct: &feel, RPE: &rpe}}); err != nil {
+		t.Fatal(err)
+	}
+	feedback := `<img src=x onerror=alert(1)>`
+	if _, err := ts.db.UpsertActivityRating(ctx, store.ActivityRating{
+		ActivityID: 11, Score: 8.4, Label: "Held the window", Feedback: feedback,
+		CreatedBy: "agent:private:claude", CreatedAt: t0, UpdatedAt: t0,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	body := ts.do(t, "GET", "/", nil, nil).Body.String()
+	for _, want := range []string{
+		"Recent activities", "Agent rating", "8.4", "Held the window", "Not rated yet",
+		"Indoor cycling", "192 W", "4:31", "+38 m", "—",
+		agentSpan("Held the window"), agentSpan("&lt;img src=x onerror=alert(1)&gt;"),
+		"Untrusted activity name.",
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("home lacks %q", want)
+		}
+	}
+	for _, raw := range []string{"<script>pace", "<img src=x"} {
+		if strings.Contains(body, raw) {
+			t.Errorf("home contains unescaped %q", raw)
+		}
+	}
+	if strings.Contains(body, "perceived") {
+		t.Errorf("home shows the runner's perceived rating")
 	}
 }

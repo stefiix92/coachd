@@ -14,6 +14,8 @@ Every workout the agent proposes waits for your passkey.
 
 ## A week at a time
 
+The home page lists what is waiting, the next two weeks, your goal, the newest agent message and recent activities. An activity can show the agent's rating and feedback. That rating is the agent's, not the feel and RPE you entered on the watch.
+
 When several workouts are waiting, **Review all** on the home page shows each one in full and approves them all with one passkey prompt: exactly the workouts shown, or none if any changed meanwhile. To leave one out, decline it first.
 
 ## Statuses

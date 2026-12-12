@@ -57,7 +57,7 @@ Other clients take the same URL and header. Manage tokens with [`token list` and
 | Scope | Allows |
 |---|---|
 | read | every read tool: Garmin data, summaries, goal, notes, workouts |
-| write | read, plus coachd's local writes: `request_sync`, the goal and notes, `propose_workout`, `cancel_proposal`, `send_message` |
+| write | read, plus coachd's local writes: `request_sync`, the goal and notes, `propose_workout`, `cancel_proposal`, `send_message`, `rate_activity` |
 
 In built-in mode the consent page sets the scope; in Access mode an app gets both. No scope can approve or deliver a workout. See [MCP tools](tools/).
 
