@@ -35,7 +35,7 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     read_only: true
-    image: grafana/pdc-agent:0.0.69@sha256:32332a5d4605598d091ecaec7f977c2aecf3bdb89fb424328b3062f6c5d40561
+    image: grafana/pdc-agent:0.0.72@sha256:c457095a77f4272c255d7a1c267283621d88ca32bfbd29172ab1f12daa8e8d53
     # The agent only accepts the token as a -token flag. Read it from the secret
     # file inside the container, so it is not in compose.yaml or `docker inspect`.
     entrypoint:
